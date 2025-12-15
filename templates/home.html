@@ -1,0 +1,15 @@
+<h1>Messages</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Add</button>
+</form>
+
+<hr>
+
+<ul>
+    {% for m in messages %}
+    <li>{{ m.text }}</li>
+    {% endfor %}
+</ul>

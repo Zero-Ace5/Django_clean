@@ -1,0 +1,125 @@
+Good — this is a **classic Django beginner error**, and it’s very easy to fix once you see it.
+https://chatgpt.com/share/6940414d-b478-800a-bcd3-2f15564910a3
+https://chatgpt.com/s/t_6940419d6d2081918e9c02ded879f241
+---
+
+## What the error means (plain English)
+
+```
+UnboundLocalError: cannot access local variable 'form'
+```
+
+Python is saying:
+
+> “You are trying to use `form`, but in this code path, it was never created.”
+
+This is **pure Python**, not Django magic.
+
+---
+
+## Why it happened
+
+Your view has **two code paths**:
+
+```python
+if request.method == "POST":
+    form = MessageForm(request.POST)
+    if form.is_valid():
+        form.save()
+        return redirect("/")
+else:
+    form = MessageForm()
+```
+
+On a **GET request**:
+
+* `request.method == "POST"` is false
+* `else` runs → `form` exists ✔
+
+On a **POST request where form is invalid**:
+
+* `form = MessageForm(request.POST)` ✔
+* `form.is_valid()` is False ❌
+* No redirect
+* Code falls through to render
+* But `form` exists ✔
+
+So where is the problem?
+
+The problem is **indentation / placement** of your `messages = ...` and `return render(...)`.
+
+Your `return render(...)` is outside the `else`, but **`form` is only guaranteed to exist if you structure it correctly**.
+
+---
+
+## Correct and SAFE version of the view (fix)
+
+Replace your `home` view **entirely** with this:
+
+```python
+from django.shortcuts import render, redirect
+from .models import Message
+from .forms import MessageForm
+
+def home(request):
+    if request.method == "POST":
+        form = MessageForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("/")
+    else:
+        form = MessageForm()
+
+    messages = Message.objects.all().order_by("-created")
+
+    return render(request, "home.html", {
+        "form": form,
+        "messages": messages,
+    })
+```
+
+### Why this works
+
+* `form` is created in **both paths**
+* `messages` is always created
+* `render()` always receives valid variables
+
+This is the **canonical Django pattern**.
+
+---
+
+## About `/favicon.ico` 404
+
+This line:
+
+```
+Not Found: /favicon.ico
+```
+
+Is **harmless**. Browsers auto-request it. Ignore it.
+
+---
+
+## Step 9 RETRY
+
+1. Replace the view exactly as above
+2. Reload `/`
+3. Submit the form
+
+Expected:
+
+* Page loads
+* Form submits
+* Message appears
+* Refresh keeps it
+
+---
+
+## STEP 9 CHECKPOINT (retry)
+
+Reply with **exactly one**:
+
+* `STEP 9 OK`
+* `STEP 9 BROKE` (new error)
+
+You’re one fix away from locking forms + DB forever.
