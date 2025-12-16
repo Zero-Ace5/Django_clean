@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Message
+from .models import Message, Image
 
 # Register your models here.
 
@@ -11,3 +11,6 @@ class MessageAdmin(admin.ModelAdmin):
     list_display = ("text", "created")
     search_fields = ("text",)
     ordering = ("-created",)
+
+
+admin.site.register(Image)

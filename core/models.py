@@ -9,3 +9,11 @@ class Message(models.Model):
 
     def __str__(self):
         return self.text
+
+
+class Image(models.Model):
+    image = models.ImageField(upload_to="uploads/")
+    uploaded = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.image.name
