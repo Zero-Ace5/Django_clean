@@ -12,3 +12,8 @@ class ImageForm(forms.ModelForm):
     class Meta:
         model = Image
         fields = ["image"]
+
+
+class ResizeForm(ImageForm):
+    width = forms.IntegerField(min_value=1)
+    height = forms.IntegerField(min_value=1)

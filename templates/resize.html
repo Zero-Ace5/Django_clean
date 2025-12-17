@@ -1,0 +1,20 @@
+<h1>Resize Image:</h1>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Resize</button>
+</form>
+
+<hr>
+
+{% for img in images %}
+
+<div>
+    <p>Original</p>
+    <img src="{{ img.image.url }}" width="200">
+    <p>Resized</p>
+    <img src="{{ img.resized.url }}" width="200">
+</div>
+
+{% endfor %}

@@ -12,7 +12,9 @@ class Message(models.Model):
 
 
 class Image(models.Model):
-    image = models.ImageField(upload_to="uploads/")
+    image = models.ImageField(upload_to="uploads/originals/")
+    resized = models.ImageField(
+        upload_to="uploads/resized/", blank=True, null=True)
     uploaded = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
